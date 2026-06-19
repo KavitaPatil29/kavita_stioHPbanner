@@ -748,6 +748,38 @@
       }
     }
   }
+
+  /* Homepage hero banner — Figma design overrides */
+
+  /* Heading: uppercase with tracking for Stio brand */
+  .hero-wrapper .text-block.h1 > *,
+  .hero-wrapper .text-block.h1 :is(h1, h2, h3, h4, h5, h6) {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Button: squared corners, uppercase, wider letter-spacing */
+  .hero-wrapper .button-custom {
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--font-size--sm);
+    --button-border-width: 1px;
+  }
+
+  /* Mobile overrides */
+  @media screen and (max-width: 749px) {
+    .hero-wrapper .text-block.h1 > *,
+    .hero-wrapper .text-block.h1 :is(h1, h2, h3, h4, h5, h6) {
+      font-size: clamp(1.75rem, 8vw, 2.5rem);
+    }
+
+    .hero-wrapper .button-custom {
+      font-size: var(--font-size--xs);
+      padding-inline: 20px;
+      padding-block: 12px;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
