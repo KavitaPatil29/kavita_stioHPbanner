@@ -1,0 +1,435 @@
+<hero-banner-slideshow
+  class="hero-banner-section"
+  data-section-id="{{ section.id }}"
+  style="--hero-padding-block-start: {{ section.settings.padding-block-start }}px; --hero-padding-block-end: {{ section.settings.padding-block-end }}px;"
+>
+  <div class="hero-banner">
+    {%- for block in section.blocks -%}
+      {%- assign is_first = false -%}
+      {%- if forloop.first -%}
+        {%- assign is_first = true -%}
+      {%- endif -%}
+      <div class="hero-banner__slide{% if is_first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+        <div class="hero-banner__media" aria-hidden="true">
+          {%- if block.settings.image_desktop != blank -%}
+            <img
+              class="hero-banner__img--desktop"
+              src="{{ block.settings.image_desktop | image_url: width: 1440 }}"
+              alt="{{ block.settings.heading | escape }}"
+              width="1440"
+              height="580"
+              loading="{{ forloop.first | if: 'eager', 'lazy' }}"
+              fetchpriority="{{ forloop.first | if: 'high', 'auto' }}"
+            >
+          {%- endif -%}
+          {%- if block.settings.image_mobile != blank -%}
+            <img
+              class="hero-banner__img--mobile"
+              src="{{ block.settings.image_mobile | image_url: width: 800 }}"
+              alt="{{ block.settings.heading | escape }}"
+              width="800"
+              height="1060"
+              loading="{{ forloop.first | if: 'eager', 'lazy' }}"
+              fetchpriority="{{ forloop.first | if: 'high', 'auto' }}"
+            >
+          {%- elsif block.settings.image_desktop != blank -%}
+            <img
+              class="hero-banner__img--mobile"
+              src="{{ block.settings.image_desktop | image_url: width: 800 }}"
+              alt="{{ block.settings.heading | escape }}"
+              width="800"
+              height="800"
+              loading="{{ forloop.first | if: 'eager', 'lazy' }}"
+              fetchpriority="{{ forloop.first | if: 'high', 'auto' }}"
+            >
+          {%- endif -%}
+        </div>
+        <div class="hero-banner__overlay" aria-hidden="true"></div>
+        <div class="hero-banner__content">
+          <div class="hero-banner__content-inner">
+            <div class="hero-banner__text-group">
+              {%- if block.settings.eyebrow != blank -%}
+                <span class="hero-banner__eyebrow">{{ block.settings.eyebrow }}</span>
+              {%- endif -%}
+              {%- if block.settings.heading != blank -%}
+                <h2 class="hero-banner__heading">{{ block.settings.heading }}</h2>
+              {%- endif -%}
+            </div>
+            {%- if block.settings.button_label != blank -%}
+              <a
+                class="hero-banner__button"
+                href="{{ block.settings.button_url | default: '#' }}"
+              >
+                {{- block.settings.button_label -}}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+
+    {%- if section.blocks.size > 1 -%}
+      <div class="hero-banner__dots" aria-label="Slide navigation">
+        {%- for block in section.blocks -%}
+          <button
+            class="hero-banner__dot{% if forloop.first %} is-active{% endif %}"
+            data-index="{{ forloop.index0 }}"
+            aria-label="Go to slide {{ forloop.index }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+
+      <button class="hero-banner__nav hero-banner__nav--prev" aria-label="Previous slide">
+        <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 1L1.5 7.5L8 14" stroke="#27863A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="hero-banner__nav hero-banner__nav--next" aria-label="Next slide">
+        <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M1 1L7.5 7.5L1 14" stroke="#27863A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    {%- endif -%}
+  </div>
+</hero-banner-slideshow>
+
+{% stylesheet %}
+.hero-banner-section {
+  display: block;
+  padding-block-start: var(--hero-padding-block-start, 0px);
+  padding-block-end: var(--hero-padding-block-end, 0px);
+}
+
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 530px;
+}
+
+/* Slides */
+.hero-banner__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.hero-banner__slide.is-active {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Media */
+.hero-banner__media {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-banner__img--desktop {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-banner__img--mobile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Overlay */
+.hero-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.5) 39%, rgba(0,0,0,0) 100%);
+  z-index: 0;
+}
+
+/* Content */
+.hero-banner__content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 24px 40px;
+}
+
+.hero-banner__content-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 358px;
+}
+
+.hero-banner__text-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Eyebrow */
+.hero-banner__eyebrow {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Heading */
+.hero-banner__heading {
+  color: #ffffff;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+}
+
+/* Button */
+.hero-banner__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #111111;
+  border-radius: 24px;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: none;
+  width: 100%;
+  max-width: 358px;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease;
+}
+
+.hero-banner__button:hover {
+  opacity: 0.85;
+}
+
+/* Dots */
+.hero-banner__dots {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+  z-index: 2;
+}
+
+.hero-banner__dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #27863A;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.hero-banner__dot.is-active {
+  width: 50px;
+  background-color: #27863A;
+}
+
+/* Nav arrows – hidden on mobile */
+.hero-banner__nav {
+  display: none;
+}
+
+/* Desktop (750px+) */
+@media screen and (min-width: 750px) {
+  .hero-banner {
+    min-height: 580px;
+  }
+
+  .hero-banner__img--desktop {
+    display: block;
+  }
+
+  .hero-banner__img--mobile {
+    display: none;
+  }
+
+  .hero-banner__overlay {
+    background: linear-gradient(90deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
+  }
+
+  .hero-banner__content {
+    justify-content: center;
+    align-items: flex-start;
+    padding-inline-start: var(--page-margin, 40px);
+    padding-inline-end: var(--page-margin, 40px);
+    padding-block-start: 0;
+    padding-block-end: 0;
+  }
+
+  .hero-banner__content-inner {
+    max-width: 520px;
+  }
+
+  .hero-banner__eyebrow {
+    font-size: 16px;
+    letter-spacing: 2.4px;
+    line-height: 24px;
+    text-align: left;
+  }
+
+  .hero-banner__heading {
+    font-size: 60px;
+    line-height: 60px;
+    text-align: left;
+  }
+
+  .hero-banner__button {
+    width: auto;
+    max-width: none;
+  }
+
+  .hero-banner__dots {
+    left: auto;
+    right: 52px;
+    transform: none;
+    bottom: 20px;
+  }
+
+  .hero-banner__dot {
+    height: 8px;
+    width: 8px;
+  }
+
+  .hero-banner__dot.is-active {
+    width: 64px;
+  }
+
+  .hero-banner__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #27863A;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    z-index: 2;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .hero-banner__nav--prev {
+    right: 52px;
+    bottom: 8px;
+  }
+
+  .hero-banner__nav--next {
+    right: 8px;
+    bottom: 8px;
+  }
+}
+{% endstylesheet %}
+
+<script type="module" src="{{ 'hero-banner.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "class": "hero-banner-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile image"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow text",
+          "default": "SPRING COLLECTION 2026"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Built for rain, wind and daily movement."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop Spring Collection"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Button URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner",
+      "blocks": [
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
